@@ -1,0 +1,114 @@
+<div class="payment-container">
+  <mat-card class="payment-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>payment</mat-icon>
+        Secure Payment with Stripe
+      </mat-card-title>
+      <mat-card-subtitle>Complete your railway booking</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Booking Summary -->
+      <div class="booking-summary" *ngIf="booking">
+        <h3>
+          <mat-icon>confirmation_number</mat-icon>
+          Booking Summary
+        </h3>
+        
+        <div class="summary-details">
+          <div class="detail-row">
+            <span>Train:</span>
+            <span>{{booking.trainName}}</span>
+          </div>
+          <div class="detail-row">
+            <span>Route:</span>
+            <span>{{booking.source}} → {{booking.destination}}</span>
+          </div>
+          <div class="detail-row">
+            <span>Journey Date:</span>
+            <span>{{booking.journeyDate | date:'fullDate'}}</span>
+          </div>
+          <div class="detail-row">
+            <span>Passengers:</span>
+            <span>{{booking.passengers?.length || 0}}</span>
+          </div>
+          <div class="detail-row total">
+            <span><strong>Total Amount:</strong></span>
+            <span><strong>₹{{amount}}</strong></span>
+          </div>
+        </div>
+
+        <div class="passengers-summary">
+          <h4>Passengers:</h4>
+          <div class="passenger-list">
+            <div *ngFor="let passenger of booking.passengers; let i = index" class="passenger-item">
+              <span class="passenger-number">{{i + 1}}.</span>
+              <span class="passenger-name">{{passenger.name}}</span>
+              <span class="passenger-age">({{passenger.age}}, {{passenger.gender}})</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stripe Payment Form -->
+      <div class="payment-form">
+        <h3>
+          <mat-icon>credit_card</mat-icon>
+          Payment Details
+        </h3>
+        
+        <div class="stripe-form">
+          <div class="form-group">
+            <label for="card-element">Credit or Debit Card</label>
+            <div id="card-element" class="card-element">
+              <!-- Stripe Elements will create form elements here -->
+            </div>
+            <div id="card-errors" role="alert" class="card-errors"></div>
+          </div>
+        </div>
+
+        <div class="security-info">
+          <mat-icon>security</mat-icon>
+          <span>Your payment is secured by Stripe's industry-leading encryption</span>
+        </div>
+
+        <div class="test-card-info">
+          <mat-icon>info</mat-icon>
+          <span>Test Card: 4242 4242 4242 4242, Any future date, Any 3-digit CVC</span>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="payment-actions">
+      <button mat-stroked-button (click)="goBack()" [disabled]="paymentProcessing">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Booking
+      </button>
+      
+      <button mat-raised-button color="primary" 
+              (click)="processPayment()" 
+              [disabled]="paymentProcessing"
+              class="pay-button">
+        <mat-icon *ngIf="paymentProcessing" class="spinner">refresh</mat-icon>
+        <mat-icon *ngIf="!paymentProcessing">payment</mat-icon>
+        <span *ngIf="!paymentProcessing">Pay ₹{{amount}}</span>
+        <span *ngIf="paymentProcessing">Processing Payment...</span>
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Payment Processing Overlay -->
+  <div *ngIf="paymentProcessing" class="processing-overlay">
+    <div class="processing-content">
+      <mat-spinner diameter="60"></mat-spinner>
+      <h3>Processing Your Payment</h3>
+      <p>Please do not close this window or navigate away</p>
+      <div class="processing-steps">
+        <div class="step">✓ Validating payment details</div>
+        <div class="step">✓ Securing transaction</div>
+        <div class="step">⏳ Confirming booking</div>
+      </div>
+    </div>
+  </div>
+</div>

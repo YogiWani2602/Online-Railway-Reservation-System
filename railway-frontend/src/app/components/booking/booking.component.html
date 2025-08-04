@@ -1,0 +1,139 @@
+<div class="booking-container">
+  <!-- Train Details -->
+  <mat-card class="train-details-card">
+    <mat-card-header>
+      <mat-card-title>Train Details</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="train-info">
+        <div class="train-header">
+          <h3>{{selectedTrain.trainName}}</h3>
+          <span class="train-number">{{selectedTrain.trainid}}</span>
+        </div>
+        
+        <div class="route-details">
+          <div class="station">
+            <h4>{{selectedTrain.source}}</h4>
+            <p>{{selectedTrain.departureTime}}</p>
+          </div>
+          
+          <mat-icon>arrow_forward</mat-icon>
+          
+          <div class="station">
+            <h4>{{selectedTrain.destination}}</h4>
+            <p>{{selectedTrain.arrivalTime}}</p>
+          </div>
+        </div>
+        
+        <div class="journey-info">
+          <p><strong>Journey Date:</strong> {{journeyDate | date:'fullDate'}}</p>
+          <p><strong>Fare per passenger:</strong> ₹{{selectedTrain.fare}}</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Passenger Details Form -->
+  <mat-card class="passenger-form-card">
+    <mat-card-header>
+      <mat-card-title>Passenger Details</mat-card-title>
+      <mat-card-subtitle>Add up to 6 passengers</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+        <div formArrayName="passengers">
+          <div *ngFor="let passenger of passengers.controls; let i = index" 
+               [formGroupName]="i" class="passenger-form">
+            
+            <div class="passenger-header">
+              <h4>Passenger {{i + 1}}</h4>
+              <button mat-icon-button type="button" 
+                      *ngIf="passengers.length > 1"
+                      (click)="removePassenger(i)"
+                      color="warn">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            
+            <div class="passenger-fields">
+              <mat-form-field appearance="outline" class="name-field">
+                <mat-label>Full Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter full name">
+                <mat-error *ngIf="passenger.get('name')?.hasError('required')">
+                  Name is required
+                </mat-error>
+                <mat-error *ngIf="passenger.get('name')?.hasError('minlength')">
+                  Name must be at least 2 characters
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline" class="age-field">
+                <mat-label>Age</mat-label>
+                <input matInput type="number" formControlName="age" placeholder="Age">
+                <mat-error *ngIf="passenger.get('age')?.hasError('required')">
+                  Age is required
+                </mat-error>
+                <mat-error *ngIf="passenger.get('age')?.hasError('min') || passenger.get('age')?.hasError('max')">
+                  Age must be between 1 and 120
+                </mat-error>
+              </mat-form-field>
+              
+              <mat-form-field appearance="outline" class="gender-field">
+                <mat-label>Gender</mat-label>
+                <mat-select formControlName="gender">
+                  <mat-option value="MALE">Male</mat-option>
+                  <mat-option value="FEMALE">Female</mat-option>
+                  <mat-option value="OTHER">Other</mat-option>
+                </mat-select>
+                <mat-error *ngIf="passenger.get('gender')?.hasError('required')">
+                  Gender is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button mat-stroked-button type="button" 
+                  (click)="addPassenger()"
+                  [disabled]="passengers.length >= 6">
+            <mat-icon>add</mat-icon>
+            Add Passenger
+          </button>
+        </div>
+        
+        <!-- Booking Summary -->
+        <div class="booking-summary">
+          <mat-divider></mat-divider>
+          <div class="summary-content">
+            <div class="summary-row">
+              <span>Number of passengers:</span>
+              <span>{{passengers.length}}</span>
+            </div>
+            <div class="summary-row">
+              <span>Fare per passenger:</span>
+              <span>₹{{selectedTrain.fare}}</span>
+            </div>
+            <div class="summary-row total">
+              <span><strong>Total Amount:</strong></span>
+              <span><strong>₹{{totalAmount}}</strong></span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="submit-section">
+          <button mat-raised-button color="primary" type="submit" 
+                  [disabled]="bookingForm.invalid || loading"
+                  class="book-button">
+            <mat-icon *ngIf="loading" class="spinner">refresh</mat-icon>
+            <mat-icon *ngIf="!loading">payment</mat-icon>
+            <span *ngIf="!loading">Proceed to Payment</span>
+            <span *ngIf="loading">Processing...</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

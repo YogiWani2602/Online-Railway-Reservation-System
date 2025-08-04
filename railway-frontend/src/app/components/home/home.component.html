@@ -1,0 +1,190 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Indian Railway Reservation System</h1>
+      <p>Book your train tickets online - Safe, Secure & Fast</p>
+    </div>
+  </section>
+
+  <!-- Main Booking Section -->
+  <section class="booking-section">
+    <mat-card class="booking-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>train</mat-icon>
+          Book Train Tickets
+        </mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="searchForm" (ngSubmit)="searchTrains()">
+          <div class="search-row">
+            <mat-form-field appearance="outline" class="station-field">
+              <mat-label>From</mat-label>
+              <mat-select formControlName="source">
+                <mat-option *ngFor="let station of stations" [value]="station">
+                  {{station}}
+                </mat-option>
+              </mat-select>
+              <mat-error>Please select source station</mat-error>
+            </mat-form-field>
+
+            <button mat-icon-button type="button" (click)="swapStations()" class="swap-btn">
+              <mat-icon>swap_horiz</mat-icon>
+            </button>
+
+            <mat-form-field appearance="outline" class="station-field">
+              <mat-label>To</mat-label>
+              <mat-select formControlName="destination">
+                <mat-option *ngFor="let station of stations" [value]="station">
+                  {{station}}
+                </mat-option>
+              </mat-select>
+              <mat-error>Please select destination station</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="date-field">
+              <mat-label>Journey Date</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="journeyDate" [min]="minDate">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error>Please select journey date</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="quota-field">
+              <mat-label>Quota</mat-label>
+              <mat-select formControlName="quota">
+                <mat-option value="GENERAL">General</mat-option>
+                <mat-option value="LADIES">Ladies</mat-option>
+                <mat-option value="SENIOR_CITIZEN">Senior Citizen</mat-option>
+                <mat-option value="TATKAL">Tatkal</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" type="submit" 
+                    [disabled]="searchForm.invalid" class="search-btn">
+              <mat-icon>search</mat-icon>
+              Search Trains
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- PNR Status Section -->
+  <section class="pnr-section">
+    <mat-card class="pnr-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>confirmation_number</mat-icon>
+          PNR Status
+        </mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="pnrForm" (ngSubmit)="checkPNR()">
+          <div class="pnr-row">
+            <mat-form-field appearance="outline" class="pnr-field">
+              <mat-label>Enter 10-digit PNR Number</mat-label>
+              <input matInput formControlName="pnr" placeholder="1234567890" maxlength="10">
+              <mat-error *ngIf="pnrForm.get('pnr')?.hasError('required')">PNR is required</mat-error>
+              <mat-error *ngIf="pnrForm.get('pnr')?.hasError('pattern')">Please enter valid 10-digit PNR</mat-error>
+            </mat-form-field>
+            
+            <button mat-raised-button color="accent" type="submit" 
+                    [disabled]="pnrForm.invalid || loading" class="pnr-btn">
+              <mat-icon *ngIf="loading" class="spinner">refresh</mat-icon>
+              <mat-icon *ngIf="!loading">search</mat-icon>
+              <span *ngIf="!loading">Check Status</span>
+              <span *ngIf="loading">Checking...</span>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- Quick Actions for Logged In Users -->
+  <section class="quick-actions" *ngIf="authService.isLoggedIn()">
+    <h2>Quick Actions</h2>
+    <div class="action-cards">
+      <mat-card class="action-card" (click)="navigateToTrains()">
+        <mat-card-content>
+          <mat-icon>search</mat-icon>
+          <h3>Search Trains</h3>
+          <p>Find trains between stations</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/bookings">
+        <mat-card-content>
+          <mat-icon>history</mat-icon>
+          <h3>My Bookings</h3>
+          <p>View booking history</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="action-card" *ngIf="authService.isAdmin()" routerLink="/admin">
+        <mat-card-content>
+          <mat-icon>admin_panel_settings</mat-icon>
+          <h3>Admin Panel</h3>
+          <p>Manage trains & bookings</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Login/Register Section for Non-logged Users -->
+  <section class="auth-section" *ngIf="!authService.isLoggedIn()">
+    <h2>Get Started</h2>
+    <div class="auth-cards">
+      <mat-card class="auth-card" (click)="navigateToLogin()">
+        <mat-card-content>
+          <mat-icon>login</mat-icon>
+          <h3>Login</h3>
+          <p>Access your account</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="auth-card" (click)="navigateToRegister()">
+        <mat-card-content>
+          <mat-icon>person_add</mat-icon>
+          <h3>Register</h3>
+          <p>Create new account</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <h2>Why Choose Us?</h2>
+    <div class="features-grid">
+      <div class="feature-item">
+        <mat-icon>security</mat-icon>
+        <h3>Secure Booking</h3>
+        <p>Your transactions are safe and secure</p>
+      </div>
+      
+      <div class="feature-item">
+        <mat-icon>flash_on</mat-icon>
+        <h3>Instant Confirmation</h3>
+        <p>Get instant booking confirmation</p>
+      </div>
+      
+      <div class="feature-item">
+        <mat-icon>support_agent</mat-icon>
+        <h3>24/7 Support</h3>
+        <p>Round the clock customer support</p>
+      </div>
+      
+      <div class="feature-item">
+        <mat-icon>mobile_friendly</mat-icon>
+        <h3>Mobile Friendly</h3>
+        <p>Book tickets on any device</p>
+      </div>
+    </div>
+  </section>
+</div>

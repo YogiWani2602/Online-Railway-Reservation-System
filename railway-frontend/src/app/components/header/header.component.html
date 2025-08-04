@@ -1,0 +1,95 @@
+<mat-toolbar color="primary">
+  <div class="toolbar-container">
+    <div class="logo" (click)="navigateTo('/')">
+      <mat-icon>train</mat-icon>
+      <span>Railway Reservation</span>
+    </div>
+    
+    <div class="spacer"></div>
+    
+    <div class="nav-links">
+      <button mat-button (click)="navigateTo('/trains')">
+        <mat-icon>search</mat-icon>
+        <span>Search Trains</span>
+      </button>
+      
+      <ng-container *ngIf="authService.isLoggedIn()">
+        <button mat-button (click)="navigateTo('/bookings')">
+          <mat-icon>list</mat-icon>
+          <span>My Bookings</span>
+        </button>
+        
+        <button mat-button *ngIf="authService.isAdmin()" (click)="navigateTo('/admin')">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>Admin</span>
+        </button>
+        
+        <button mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ authService.getCurrentUser()?.firstName }} {{ authService.getCurrentUser()?.lastName }}</span>
+        </button>
+        
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>exit_to_app</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </ng-container>
+      
+      <ng-container *ngIf="!authService.isLoggedIn()">
+        <button mat-button (click)="navigateTo('/login')">
+          <mat-icon>login</mat-icon>
+          <span>Login</span>
+        </button>
+        
+        <button mat-button (click)="navigateTo('/register')">
+          <mat-icon>person_add</mat-icon>
+          <span>Register</span>
+        </button>
+      </ng-container>
+    </div>
+    
+    <button mat-icon-button [matMenuTriggerFor]="mobileMenu" class="mobile-menu-button">
+      <mat-icon>menu</mat-icon>
+    </button>
+    
+    <mat-menu #mobileMenu="matMenu">
+      <button mat-menu-item (click)="navigateTo('/trains')">
+        <mat-icon>search</mat-icon>
+        <span>Search Trains</span>
+      </button>
+      
+      <ng-container *ngIf="authService.isLoggedIn()">
+        <button mat-menu-item (click)="navigateTo('/bookings')">
+          <mat-icon>list</mat-icon>
+          <span>My Bookings</span>
+        </button>
+        
+        <button mat-menu-item *ngIf="authService.isAdmin()" (click)="navigateTo('/admin')">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>Admin</span>
+        </button>
+        
+        <mat-divider></mat-divider>
+        
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Logout</span>
+        </button>
+      </ng-container>
+      
+      <ng-container *ngIf="!authService.isLoggedIn()">
+        <button mat-menu-item (click)="navigateTo('/login')">
+          <mat-icon>login</mat-icon>
+          <span>Login</span>
+        </button>
+        
+        <button mat-menu-item (click)="navigateTo('/register')">
+          <mat-icon>person_add</mat-icon>
+          <span>Register</span>
+        </button>
+      </ng-container>
+    </mat-menu>
+  </div>
+</mat-toolbar>

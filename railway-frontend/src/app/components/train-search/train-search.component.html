@@ -1,0 +1,128 @@
+<div class="train-search-container">
+  <mat-card class="search-card">
+    <mat-card-header>
+      <mat-card-title>Search Trains</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
+        <div class="search-row">
+          <mat-form-field appearance="outline">
+            <mat-label>From</mat-label>
+            <mat-select formControlName="source">
+              <mat-option *ngFor="let station of stations" [value]="station">
+                {{station}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-icon-button type="button" (click)="swapStations()" class="swap-button">
+            <mat-icon>swap_horiz</mat-icon>
+          </button>
+
+          <mat-form-field appearance="outline">
+            <mat-label>To</mat-label>
+            <mat-select formControlName="destination">
+              <mat-option *ngFor="let station of stations" [value]="station">
+                {{station}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Journey Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="journeyDate" [min]="minDate">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit" [disabled]="searchForm.invalid || loading">
+            <mat-icon *ngIf="loading" class="spinner">refresh</mat-icon>
+            <mat-icon *ngIf="!loading">search</mat-icon>
+            {{loading ? 'Searching...' : 'Search Trains'}}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Searching for trains...</p>
+  </div>
+
+  <!-- No Results -->
+  <div *ngIf="searched && !loading && trains.length === 0" class="no-results">
+    <mat-icon>train</mat-icon>
+    <h3>No trains found</h3>
+    <p>Try searching with different stations or dates</p>
+  </div>
+
+  <!-- Train Results -->
+  <div *ngIf="!loading && trains.length > 0" class="results-container">
+    <h2>Available Trains ({{trains.length}})</h2>
+    
+    <mat-card *ngFor="let train of trains" class="train-card">
+      <mat-card-content>
+        <div class="train-header">
+          <div class="train-info">
+            <h3>{{train.trainName}}</h3>
+            <p class="train-number">{{train.trainid}}</p>
+            <span class="train-type">{{train.runningDays.join(', ')}}</span>
+          </div>
+          <div class="train-fare">
+            <span class="fare-amount">₹{{train.fare}}</span>
+            <span class="fare-label">per person</span>
+          </div>
+        </div>
+
+        <div class="route-info">
+          <div class="station-info">
+            <div class="station">
+              <h4>{{train.source}}</h4>
+              <p class="time">{{train.departureTime}}</p>
+            </div>
+            
+            <div class="journey-details">
+              <mat-icon>arrow_forward</mat-icon>
+              <span class="duration">{{calculateDuration(train.departureTime, train.arrivalTime)}}</span>
+            </div>
+            
+            <div class="station">
+              <h4>{{train.destination}}</h4>
+              <p class="time">{{train.arrivalTime}}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="train-details">
+          <div class="detail-item">
+            <mat-icon>event_seat</mat-icon>
+            <span>{{train.availableSeats}} seats available</span>
+          </div>
+          <div class="detail-item">
+            <mat-icon>schedule</mat-icon>
+            <span>{{calculateDuration(train.departureTime, train.arrivalTime)}} journey</span>
+          </div>
+        </div>
+
+        <div class="booking-section">
+          <div class="availability" [class.available]="train.availableSeats > 0" [class.unavailable]="train.availableSeats === 0">
+            <span *ngIf="train.availableSeats > 0" class="available-text">Available</span>
+            <span *ngIf="train.availableSeats === 0" class="unavailable-text">Sold Out</span>
+          </div>
+          
+          <button mat-raised-button 
+                  color="primary" 
+                  [disabled]="train.availableSeats === 0"
+                  (click)="bookTrain(train)"
+                  class="book-button">
+            <mat-icon>confirmation_number</mat-icon>
+            {{train.availableSeats > 0 ? 'Book Now' : 'Sold Out'}}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

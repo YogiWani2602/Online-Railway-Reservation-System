@@ -1,0 +1,86 @@
+<div class="booking-history-container">
+  <h2>My Bookings</h2>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading your bookings...</p>
+  </div>
+
+  <div *ngIf="!loading && bookings.length === 0" class="no-bookings">
+    <mat-icon>event_seat</mat-icon>
+    <h3>No bookings found</h3>
+    <p>You haven't made any bookings yet.</p>
+    <button mat-raised-button color="primary" routerLink="/trains">
+      <mat-icon>search</mat-icon>
+      Search Trains
+    </button>
+  </div>
+
+  <div *ngIf="bookings.length > 0" class="bookings-list">
+    <mat-card *ngFor="let booking of bookings" 
+              class="booking-card"
+              [class.highlighted]="booking.pnr === highlightedPnr">
+      <mat-card-header>
+        <mat-card-title>
+          <div class="booking-header">
+            <span>PNR: {{booking.pnr}}</span>
+            <span class="status" [class]="'status-' + booking.status.toLowerCase()">
+              {{booking.status}}
+            </span>
+          </div>
+        </mat-card-title>
+        <mat-card-subtitle>{{booking.trainName}}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="booking-details">
+          <div class="route-info">
+            <div class="station">
+              <h4>{{booking.source}}</h4>
+              <p>Departure</p>
+            </div>
+            <mat-icon>arrow_forward</mat-icon>
+            <div class="station">
+              <h4>{{booking.destination}}</h4>
+              <p>Arrival</p>
+            </div>
+          </div>
+
+          <div class="journey-info">
+            <p><strong>Journey Date:</strong> {{booking.journeyDate | date:'fullDate'}}</p>
+            <p><strong>Booking Date:</strong> {{booking.bookingDate | date:'medium'}}</p>
+            <p><strong>Total Amount:</strong> ₹{{booking.totalAmount}}</p>
+          </div>
+
+          <div class="passengers-section">
+            <h4>Passengers ({{booking.passengers.length}})</h4>
+            <div class="passengers-grid">
+              <div *ngFor="let passenger of booking.passengers; let i = index" class="passenger-item">
+                <div class="passenger-name">{{passenger.name}}</div>
+                <div class="passenger-details">
+                  Age: {{passenger.age}} | {{passenger.gender}}
+                  <span *ngIf="passenger.seatNumber"> | Seat: {{passenger.seatNumber}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-stroked-button 
+                *ngIf="booking.status === 'CONFIRMED'"
+                (click)="cancelBooking(booking)"
+                color="warn">
+          <mat-icon>cancel</mat-icon>
+          Cancel Booking
+        </button>
+        
+        <button mat-button color="primary">
+          <mat-icon>print</mat-icon>
+          Print Ticket
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

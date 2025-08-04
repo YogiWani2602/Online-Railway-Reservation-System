@@ -1,0 +1,159 @@
+.booking-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.train-details-card {
+  margin-bottom: 24px;
+}
+
+.train-info {
+  padding: 16px 0;
+}
+
+.train-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.train-header h3 {
+  margin: 0;
+  color: #1976d2;
+}
+
+.train-number {
+  background: #e3f2fd;
+  color: #1976d2;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.route-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 16px;
+}
+
+.station {
+  text-align: center;
+}
+
+.station h4 {
+  margin: 0 0 4px 0;
+  color: #333;
+}
+
+.station p {
+  margin: 0;
+  color: #666;
+  font-weight: 500;
+}
+
+.journey-info p {
+  margin: 8px 0;
+  color: #333;
+}
+
+.passenger-form-card {
+  margin-bottom: 24px;
+}
+
+.passenger-form {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.passenger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.passenger-header h4 {
+  margin: 0;
+  color: #333;
+}
+
+.passenger-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+
+.form-actions {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.booking-summary {
+  margin: 24px 0;
+}
+
+.summary-content {
+  padding: 16px 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.summary-row.total {
+  font-size: 18px;
+  color: #1976d2;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 8px;
+  margin-top: 16px;
+}
+
+.submit-section {
+  text-align: center;
+  margin-top: 24px;
+}
+
+.book-button {
+  padding: 12px 32px;
+  font-size: 16px;
+  height: 48px;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .booking-container {
+    padding: 16px;
+  }
+  
+  .route-details {
+    gap: 16px;
+  }
+  
+  .passenger-fields {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .train-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

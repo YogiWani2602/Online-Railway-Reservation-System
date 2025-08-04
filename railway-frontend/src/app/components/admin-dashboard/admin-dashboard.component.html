@@ -1,0 +1,350 @@
+<div class="admin-dashboard">
+  <h1>🚂 Admin Dashboard</h1>
+  
+  <mat-tab-group [(selectedIndex)]="activeTab">
+    <!-- Train Management Tab -->
+    <mat-tab label="🚂 Train Management">
+      <div class="tab-content">
+        <!-- Add/Edit Train Form -->
+        <mat-card class="form-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>{{editMode ? 'edit' : 'add'}}</mat-icon>
+              {{editMode ? 'Edit Train' : 'Add New Train'}}
+            </mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <form [formGroup]="trainForm" (ngSubmit)="onSubmitTrain()">
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Train ID</mat-label>
+                  <input matInput formControlName="trainid" placeholder="12345">
+                  <mat-error *ngIf="trainForm.get('trainid')?.hasError('required')">Train ID is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Train Name</mat-label>
+                  <input matInput formControlName="trainName" placeholder="Rajdhani Express">
+                  <mat-error *ngIf="trainForm.get('trainName')?.hasError('required')">Train name is required</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Source Station</mat-label>
+                  <input matInput formControlName="source" placeholder="New Delhi">
+                  <mat-error>Source station is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Destination Station</mat-label>
+                  <input matInput formControlName="destination" placeholder="Mumbai Central">
+                  <mat-error>Destination station is required</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Departure Time</mat-label>
+                  <input matInput type="time" formControlName="departureTime">
+                  <mat-error>Departure time is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Arrival Time</mat-label>
+                  <input matInput type="time" formControlName="arrivalTime">
+                  <mat-error>Arrival time is required</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Total Seats</mat-label>
+                  <input matInput type="number" formControlName="totalSeats" placeholder="300">
+                  <mat-error>Total seats is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Available Seats</mat-label>
+                  <input matInput type="number" formControlName="availableSeats" placeholder="300">
+                  <mat-error>Available seats is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Fare (₹)</mat-label>
+                  <input matInput type="number" formControlName="fare" placeholder="1500">
+                  <mat-error>Fare is required</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Running Days</mat-label>
+                  <mat-select formControlName="runningDays" multiple>
+                    <mat-option value="MONDAY">Monday</mat-option>
+                    <mat-option value="TUESDAY">Tuesday</mat-option>
+                    <mat-option value="WEDNESDAY">Wednesday</mat-option>
+                    <mat-option value="THURSDAY">Thursday</mat-option>
+                    <mat-option value="FRIDAY">Friday</mat-option>
+                    <mat-option value="SATURDAY">Saturday</mat-option>
+                    <mat-option value="SUNDAY">Sunday</mat-option>
+                  </mat-select>
+                  <mat-error>Select at least one running day</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-actions">
+                <button mat-raised-button color="primary" type="submit" 
+                        [disabled]="trainForm.invalid || loading" class="action-btn">
+                  <mat-icon *ngIf="loading" class="spinner">refresh</mat-icon>
+                  <mat-icon *ngIf="!loading">{{editMode ? 'update' : 'add'}}</mat-icon>
+                  {{editMode ? 'Update Train' : 'Add Train'}}
+                </button>
+                
+                <button mat-stroked-button type="button" (click)="resetForm()" 
+                        *ngIf="editMode" class="action-btn">
+                  <mat-icon>cancel</mat-icon>
+                  Cancel Edit
+                </button>
+
+                <button mat-stroked-button type="button" (click)="resetForm()" 
+                        *ngIf="!editMode" class="action-btn">
+                  <mat-icon>clear</mat-icon>
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Trains List -->
+        <mat-card class="table-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>list</mat-icon>
+              All Trains ({{trains.length}})
+            </mat-card-title>
+            <div class="header-actions">
+              <button mat-raised-button color="accent" (click)="loadTrains()" [disabled]="loading">
+                <mat-icon>refresh</mat-icon>
+                Refresh
+              </button>
+            </div>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div *ngIf="loading" class="loading-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p>Loading trains...</p>
+            </div>
+
+            <div *ngIf="!loading && trains.length === 0" class="no-data">
+              <mat-icon>train</mat-icon>
+              <h3>No trains found</h3>
+              <p>Add your first train using the form above</p>
+            </div>
+
+            <div *ngIf="!loading && trains.length > 0" class="table-container">
+              <table mat-table [dataSource]="trains" class="trains-table">
+                <ng-container matColumnDef="trainid">
+                  <th mat-header-cell *matHeaderCellDef>Train ID</th>
+                  <td mat-cell *matCellDef="let train">
+                    <strong>{{train.trainid}}</strong>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="trainName">
+                  <th mat-header-cell *matHeaderCellDef>Train Name</th>
+                  <td mat-cell *matCellDef="let train">{{train.trainName}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="source">
+                  <th mat-header-cell *matHeaderCellDef>Source</th>
+                  <td mat-cell *matCellDef="let train">{{train.source}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="destination">
+                  <th mat-header-cell *matHeaderCellDef>Destination</th>
+                  <td mat-cell *matCellDef="let train">{{train.destination}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="departureTime">
+                  <th mat-header-cell *matHeaderCellDef>Departure</th>
+                  <td mat-cell *matCellDef="let train">
+                    <span class="time-badge">{{train.departureTime}}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="arrivalTime">
+                  <th mat-header-cell *matHeaderCellDef>Arrival</th>
+                  <td mat-cell *matCellDef="let train">
+                    <span class="time-badge">{{train.arrivalTime}}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="totalSeats">
+                  <th mat-header-cell *matHeaderCellDef>Total Seats</th>
+                  <td mat-cell *matCellDef="let train">{{train.totalSeats}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="availableSeats">
+                  <th mat-header-cell *matHeaderCellDef>Available</th>
+                  <td mat-cell *matCellDef="let train">
+                    <span [class]="train.availableSeats > 0 ? 'seats-available' : 'seats-full'">
+                      {{train.availableSeats}}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="fare">
+                  <th mat-header-cell *matHeaderCellDef>Fare</th>
+                  <td mat-cell *matCellDef="let train">
+                    <span class="fare-badge">₹{{train.fare}}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="runningDays">
+                  <th mat-header-cell *matHeaderCellDef>Running Days</th>
+                  <td mat-cell *matCellDef="let train">
+                    <div class="days-container">
+                      <span *ngFor="let day of train.runningDays" class="day-chip">
+                        {{day.substring(0,3)}}
+                      </span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let train">
+                    <div class="action-buttons">
+                      <button mat-icon-button color="primary" 
+                              (click)="editTrain(train)" 
+                              matTooltip="Edit Train">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button color="warn" 
+                              (click)="deleteTrain(train)" 
+                              matTooltip="Delete Train">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+                    [class.selected-row]="selectedTrain?.trainid === row.trainid"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- PNR Lookup Tab -->
+    <mat-tab label="🔍 PNR Lookup">
+      <div class="tab-content">
+        <mat-card class="pnr-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>search</mat-icon>
+              PNR Status Lookup
+            </mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <form [formGroup]="pnrForm" (ngSubmit)="searchByPNR()">
+              <div class="pnr-search">
+                <mat-form-field appearance="outline" class="pnr-field">
+                  <mat-label>Enter 10-digit PNR Number</mat-label>
+                  <input matInput formControlName="pnr" placeholder="1234567890" maxlength="10">
+                  <mat-error *ngIf="pnrForm.get('pnr')?.hasError('required')">PNR is required</mat-error>
+                  <mat-error *ngIf="pnrForm.get('pnr')?.hasError('pattern')">Enter valid 10-digit PNR</mat-error>
+                </mat-form-field>
+                
+                <button mat-raised-button color="primary" type="submit" 
+                        [disabled]="pnrForm.invalid || loading" class="search-btn">
+                  <mat-icon *ngIf="loading" class="spinner">refresh</mat-icon>
+                  <mat-icon *ngIf="!loading">search</mat-icon>
+                  {{loading ? 'Searching...' : 'Search PNR'}}
+                </button>
+                
+                <button mat-stroked-button type="button" (click)="resetPNRSearch()" 
+                        *ngIf="bookingDetails" class="clear-btn">
+                  <mat-icon>clear</mat-icon>
+                  Clear Results
+                </button>
+              </div>
+            </form>
+
+            <!-- Booking Details -->
+            <div *ngIf="bookingDetails" class="booking-details">
+              <h3>
+                <mat-icon>confirmation_number</mat-icon>
+                Booking Details
+              </h3>
+              
+              <div class="details-grid">
+                <div class="detail-item">
+                  <strong>PNR:</strong> 
+                  <span class="pnr-number">{{bookingDetails.pnr}}</span>
+                </div>
+                <div class="detail-item">
+                  <strong>Status:</strong> 
+                  <span [class]="'status-' + bookingDetails.status.toLowerCase()">
+                    {{bookingDetails.status}}
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <strong>Train:</strong> {{bookingDetails.trainName}}
+                </div>
+                <div class="detail-item">
+                  <strong>Route:</strong> {{bookingDetails.source}} → {{bookingDetails.destination}}
+                </div>
+                <div class="detail-item">
+                  <strong>Journey Date:</strong> {{bookingDetails.journeyDate | date:'fullDate'}}
+                </div>
+                <div class="detail-item">
+                  <strong>Booking Date:</strong> {{bookingDetails.bookingDate | date:'medium'}}
+                </div>
+                <div class="detail-item">
+                  <strong>Total Amount:</strong> 
+                  <span class="amount">₹{{bookingDetails.totalAmount}}</span>
+                </div>
+              </div>
+
+              <h4>
+                <mat-icon>people</mat-icon>
+                Passenger Details ({{bookingDetails.passengers.length || 0}})
+              </h4>
+              <div class="passengers-list">
+                <div *ngFor="let passenger of bookingDetails.passengers; let i = index" 
+                     class="passenger-card">
+                  <div class="passenger-header">
+                    <strong>Passenger {{i + 1}}</strong>
+                    <span class="passenger-name">{{passenger.name}}</span>
+                  </div>
+                  <div class="passenger-details">
+                    <span class="detail-chip">Age: {{passenger.age}}</span>
+                    <span class="detail-chip">{{passenger.gender}}</span>
+                    <span class="detail-chip" *ngIf="passenger.seatNumber">
+                      Seat: {{passenger.seatNumber}}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="!bookingDetails && !loading" class="no-search">
+              <mat-icon>search</mat-icon>
+              <h3>Search for PNR</h3>
+              <p>Enter a 10-digit PNR number to view booking details</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
